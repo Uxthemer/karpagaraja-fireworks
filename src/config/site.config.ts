@@ -1,0 +1,17 @@
+import { asset } from '../lib/asset';
+// Site-wide settings. Replace the TODO placeholders with real details when supplied.
+export const SITE = {
+  name: 'Karpagaraja Fireworks',
+  brand: 'Winner',
+  location: 'Elayirampannai',
+  tagline: 'Winner brand fireworks from Elayirampannai — for Diwali, weddings and every celebration.',
+  // TODO: replace with real contact details (not yet supplied — do not invent).
+  phone: 'TODO: phone number',
+  whatsapp: 'TODO: WhatsApp number',
+  address: 'Karpagaraja Fireworks, Elayirampannai', // TODO: full address + PIN
+  email: 'TODO: email address',
+  logo: asset('/brand/winner-logo.png'),
+  trademark: asset('/brand/winner-trademark.png'),
+  aboutPoster: asset('/brand/jagajalan-2027.jpg'),
+  celebrationPoster: asset('/brand/happy-diwali.jpg'),
+};
