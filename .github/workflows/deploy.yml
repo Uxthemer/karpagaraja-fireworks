@@ -4,45 +4,26 @@ on:
     branches: [main]
   workflow_dispatch:
 permissions:
-  contents: write
+  contents: read
   pages: write
   id-token: write
 concurrency:
   group: pages
-  cancel-in-progress: false
+  cancel-in-progress: true
 jobs:
   build:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
-      - name: Extract project zip into repo root (first run)
-        run: |
-          if [ -f karpagaraja-fireworks-react.zip ]; then
-            rm -rf /tmp/extracted && mkdir -p /tmp/extracted
-            unzip -q karpagaraja-fireworks-react.zip -d /tmp/extracted
-            SRC=/tmp/extracted/karpagaraja-fireworks-react
-            if [ ! -d "$SRC" ]; then SRC=/tmp/extracted; fi
-            rsync -a --exclude .github --exclude node_modules --exclude dist "$SRC"/ ./
-            rm -f karpagaraja-fireworks-react.zip
-            git config user.name "github-actions[bot]"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add -A
-            if ! git diff --cached --quiet; then
-              git commit -m "Extract React project source [skip ci]"
-              git push
-            fi
-          fi
       - uses: actions/setup-node@v4
         with:
           node-version: 20
           cache: npm
       - run: npm ci
-      - name: Build
+      - run: npm run build
         env:
           VITE_BASE: /karpagaraja-fireworks/
-        run: |
-          npm run build
-          cp dist/index.html dist/404.html
+      - run: cp dist/index.html dist/404.html
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
