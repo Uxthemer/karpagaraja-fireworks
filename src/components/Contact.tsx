@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { SectionTitle } from './Sections';
+import { SITE } from '../config/site.config';
 
 const INFO = [
   { t: 'Call / WhatsApp', d: 'Share your number with us and we will add it here for one-tap calling and WhatsApp enquiries.',
@@ -13,7 +14,12 @@ const INFO = [
     icon: <><rect x="3" y="8" width="18" height="4" /><path d="M5 12v9h14v-9M12 8v13M12 8s-4 0-4-2.5S12 3 12 8zM12 8s4 0 4-2.5S12 3 12 8z" /></> },
 ];
 
-/** Enquiry form — copies a ready-to-send message (no backend / no data stored). */
+/**
+ * Enquiry form — sends by email via FormSubmit AJAX (free, no API key) when
+ * SITE.contactEmail is configured; otherwise (or on failure) falls back to
+ * copying a ready-to-send message. First submission to a new recipient
+ * triggers a FormSubmit activation email that must be confirmed once.
+ */
 export function Contact() {
   const [params] = useSearchParams();
   const [name, setName] = useState('');
@@ -25,6 +31,9 @@ export function Contact() {
       : '',
   );
   const [status, setStatus] = useState<{ ok: boolean; text: string } | null>(null);
+  const [sending, setSending] = useState(false);
+  const [honey, setHoney] = useState(''); // FormSubmit honeypot — humans leave empty
+  const product = params.get('product') ?? '';
 
   useEffect(() => {
     const onEnquire = (e: Event) => {
@@ -63,6 +72,39 @@ export function Contact() {
     }
   };
 
+  const sendEnquiry = async () => {
+    if (honey) return; // bot filled the honeypot
+    const email = SITE.contactEmail.trim();
+    if (!email) { await copyEnquiry(); return; }
+    setSending(true);
+    setStatus(null);
+    try {
+      const res = await fetch(`https://formsubmit.co/ajax/${encodeURIComponent(email)}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({
+          name: name.trim(),
+          phone: phone.trim(),
+          enquiry_type: type,
+          product,
+          message: message.trim(),
+          _subject: `New enquiry — Karpagaraja Fireworks (${type})`,
+          _template: 'table',
+          _captcha: 'false',
+          _honey: honey,
+        }),
+      });
+      const data = await res.json().catch(() => null) as { success?: string | boolean } | null;
+      if (!res.ok || (data && String(data.success) !== 'true')) throw new Error('send failed');
+      setStatus({ ok: true, text: '✓ Enquiry sent! We will get back to you soon.' });
+    } catch {
+      setStatus({ ok: false, text: 'Sending failed — copying your enquiry instead so you can share it on call or WhatsApp.' });
+      await copyEnquiry();
+    } finally {
+      setSending(false);
+    }
+  };
+
   return (
     <section id="contact" style={{ paddingTop: 20 }}>
       <div className="wrap">
@@ -80,9 +122,14 @@ export function Contact() {
               </div>
             ))}
           </div>
-          <form className="form-card reveal rd1" onSubmit={e => { e.preventDefault(); void copyEnquiry(); }}>
+          <form className="form-card reveal rd1" onSubmit={e => { e.preventDefault(); void sendEnquiry(); }}>
             <h3>Send an enquiry</h3>
-            <p>Fill this in and copy your enquiry to share with us on call or WhatsApp.</p>
+            <p>{SITE.contactEmail
+              ? 'Fill this in and send — it reaches us by email right away.'
+              : 'Fill this in and copy your enquiry to share with us on call or WhatsApp.'}</p>
+            {/* Honeypot: hidden from humans, bots fill it and get dropped. */}
+            <input type="text" name="_honey" value={honey} onChange={e => setHoney(e.target.value)}
+                   style={{ display: 'none' }} tabIndex={-1} autoComplete="off" aria-hidden="true" />
             <div className="form-row">
               <div className="field">
                 <label htmlFor="fName">Your name</label>
@@ -111,9 +158,9 @@ export function Contact() {
                         value={message} onChange={e => setMessage(e.target.value)} />
             </div>
             <div className="form-actions">
-              <button className="btn btn-primary" type="submit">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="9" y="9" width="12" height="12" rx="2" /><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1" /></svg>
-                Copy My Enquiry
+              <button className="btn btn-primary" type="submit" disabled={sending}>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z" /></svg>
+                {sending ? 'Sending…' : SITE.contactEmail ? 'Send Enquiry' : 'Copy My Enquiry'}
               </button>
             </div>
             <p className="copy-status" role="status" aria-live="polite"

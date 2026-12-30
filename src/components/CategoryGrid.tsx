@@ -5,8 +5,8 @@ const CARDS: Record<string, { img: string; alt: string; count: string; pack?: bo
   aerial: { img: '/covers/aerial.webp', alt: 'Aerial fireworks bursting in gold, teal and red over a festival skyline', count: 'Sky Shots & Rockets' },
   fountains: { img: '/covers/fountains.webp', alt: 'Colourful flower-pot fountains spraying golden sparks into the night', count: 'Flower Pots' },
   'sparklers-kids': { img: '/covers/sparklers.webp', alt: 'Hands holding sparklers drawing a glowing heart and diya in the night air', count: 'Kids & Family' },
-  fancy: { img: '/products/kinder-pop-multi-colour-6-in-1.webp', alt: 'Winner Kinder Pop Multi Colour 6in1 pack', count: 'Chota Fancy & More', pack: true },
-  'sound-crackers': { img: '/products/1000-riders-non-stop.webp', alt: 'Winner 1000 Riders Non Stop garland pack', count: 'Garlands & Lar', pack: true },
+  fancy: { img: '/covers/fancy.webp', alt: 'Colourful ground spinners and fancy fireworks whirling in a festive courtyard', count: 'Chota Fancy & More' },
+  'sound-crackers': { img: '/covers/sound.webp', alt: 'Long red string cracker garlands crackling across a courtyard at night', count: 'Garlands & Lar' },
   'gift-boxes': { img: '/covers/gift.webp', alt: 'A festive gift box overflowing with rockets, fountains and colourful cracker packs', count: 'Ready to Gift' },
 };
 // Card display order on the approved site.
