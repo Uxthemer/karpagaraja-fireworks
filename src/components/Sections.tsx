@@ -1,61 +1,54 @@
-import { Link } from 'react-router-dom';
-import { BrandName } from './BrandName';
+import type { ReactNode } from 'react';
 import { SITE } from '../config/site.config';
 
-export function SectionTitle({ eyebrow, title }: { eyebrow: string; title: string }) {
+export function SectionTitle({ eyebrow, title, children }: { eyebrow: string; title: ReactNode; children?: ReactNode }) {
   return (
-    <div className="mb-8 text-center">
-      <p className="text-xs font-bold uppercase tracking-[0.3em] text-gold">{eyebrow}</p>
-      <h2 className="mt-2 font-display text-3xl font-extrabold sm:text-4xl">{title}</h2>
+    <div className="sec-head reveal">
+      <span className="eyebrow">{eyebrow}</span>
+      <h2>{title}</h2>
+      {children}
     </div>
   );
 }
 
-export function WhyWinner() {
-  const items = [
-    ['Winner Brand', 'Every pack carries the Winner logo and trade mark seal from Karpagaraja Fireworks, Elayirampannai.'],
-    ['87 Varieties', 'Aerial shots, fountains, fancy items, sparklers, sound crackers and gift boxes in one catalogue.'],
-    ['For Every Celebration', 'Diwali, weddings, temple festivals, New Year and grand openings.'],
-    ['Price on Enquiry', 'Share your list and quantity — we reply with the best price for your celebration.'],
-  ];
-  return (
-    <section id="why" className="mx-auto max-w-6xl px-4 py-16">
-      <SectionTitle eyebrow="Why Winner" title="Celebrate the Winner Way" />
-      <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
-        {items.map(([t, d]) => (
-          <div key={t} className="rounded-2xl bg-white/10 p-5 backdrop-blur transition hover:bg-white/15">
-            <h3 className="font-display text-lg font-bold text-gold">{t}</h3>
-            <p className="mt-2 text-sm text-cream/85">{d}</p>
-          </div>
-        ))}
-      </div>
-    </section>
-  );
-}
+const WHY = [
+  { t: 'Bright, true colours', d: 'Rich golds, deep reds and vivid greens that hold their colour from first spark to final burst.',
+    bg: 'linear-gradient(140deg,var(--gold2),var(--coral))',
+    icon: <><circle cx="12" cy="12" r="3" /><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9L17 7M7 17l-2.1 2.1" /></> },
+  { t: 'Quality checked', d: 'Packs are inspected before dispatch, so what you light is what you expected — no damp surprises.',
+    bg: 'linear-gradient(140deg,var(--pink),#8b2fc9)',
+    icon: <><path d="M12 22s8-3.6 8-10V5l-8-3-8 3v7c0 6.4 8 10 8 10z" /><path d="M9 11.5l2 2 4-4.5" /></> },
+  { t: 'Bulk & wholesale', d: 'Shops, events and corporate gifting — carton pricing and custom assortments for larger orders.',
+    bg: 'linear-gradient(140deg,var(--teal),#0e7fd8)',
+    icon: <><path d="M21 8l-9-5-9 5v8l9 5 9-5z" /><path d="M3 8l9 5 9-5M12 13v8" /></> },
+  { t: 'For every age', d: "Gentle kids' specials to grand finale sky shows — something for grandparents and grandchildren alike.",
+    bg: 'linear-gradient(140deg,#ff8a00,#e91e7f)',
+    icon: <><path d="M17 21v-2a4 4 0 00-4-4H6a4 4 0 00-4 4v2" /><circle cx="9.5" cy="7.5" r="3.5" /><path d="M22 21v-2a4 4 0 00-3-3.87M15.5 4.13a3.5 3.5 0 010 6.75" /></> },
+];
 
-export function About() {
+export function WhyWinner() {
   return (
-    <section id="about" className="bg-plum/60 py-16">
-      <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 md:grid-cols-2">
-        <img src={SITE.aboutPoster} alt="Jagajalan 2027 — Karpagaraja Fireworks" loading="lazy"
-             className="mx-auto w-full max-w-md rounded-3xl shadow-2xl" />
-        <div>
-          <p className="text-xs font-bold uppercase tracking-[0.3em] text-gold">About Us</p>
-          <h2 className="mt-2 font-display text-3xl font-extrabold sm:text-4xl">
-            <BrandName /> <span className="text-cream">Fireworks</span>
-          </h2>
-          <p className="mt-4 text-cream/85">
-            From {SITE.location}, Karpagaraja Fireworks brings you the Winner range — aerial shots,
-            fountains, fancy items, sparklers, sound crackers and gift boxes for Diwali and every
-            celebration through the year.
-          </p>
-          <p className="mt-3 text-cream/85">
-            Browse the catalogue, note the varieties you like, and send an enquiry with your quantity.
-            Prices are shared on enquiry.
-          </p>
-          <div className="mt-6 flex items-center gap-4">
-            <img src={SITE.trademark} alt="Winner trade mark" className="h-16 w-16 rounded-full bg-white p-1" />
-            <img src={SITE.logo} alt="Winner logo" className="h-14 rounded-xl bg-white px-3 py-2" />
+    <section className="why">
+      <div className="wrap">
+        <SectionTitle eyebrow="Why Winner" title={<>Made to shine.<br />Checked to be safe.</>}>
+          <p>Every celebration deserves fireworks that perform exactly as promised — bright, reliable and handled with care from our shelf to your sky.</p>
+        </SectionTitle>
+        <div className="why-grid">
+          {WHY.map((w, i) => (
+            <div key={w.t} className={`why-card reveal${i ? ` rd${i}` : ''}`}>
+              <div className="why-icon" style={{ background: w.bg }}>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">{w.icon}</svg>
+              </div>
+              <h3>{w.t}</h3>
+              <p>{w.d}</p>
+            </div>
+          ))}
+        </div>
+        <div className="safety reveal">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M10.3 3.9L1.8 18a2 2 0 001.7 3h17a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z" /><path d="M12 9v4M12 17h.01" /></svg>
+          <div>
+            <strong>Celebrate safely, always.</strong>
+            <p>Light fireworks only in open spaces, keep a bucket of water nearby, never relight a failed cracker, and supervise children at all times. Follow local rules and permitted timings in your area.</p>
           </div>
         </div>
       </div>
@@ -63,44 +56,55 @@ export function About() {
   );
 }
 
-export function Safety() {
-  const tips = [
-    'Use fireworks outdoors only, on a hard and open surface.',
-    'Keep a bucket of water or sand nearby. Never hold lit fireworks in hand.',
-    'Children must be supervised by adults at all times.',
-    'Never relight a failed piece — wait, then soak it in water.',
-    'Keep away from face, clothes, animals and flammable material.',
-    'Store in a cool, dry place away from heat and children.',
+export function Safety() { return null; }
+
+export function About() {
+  const checks = [
+    'Retail, bulk and wholesale enquiries welcome',
+    'Custom gift boxes for festivals and corporate gifting',
+    'Honest guidance on quantities for your event size',
+    'Safety instructions shared with every order',
   ];
   return (
-    <section id="safety" className="mx-auto max-w-6xl px-4 py-16">
-      <SectionTitle eyebrow="Safety First" title="Celebrate Safely" />
-      <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-        {tips.map(t => (
-          <li key={t} className="rounded-2xl border border-gold/30 bg-gold/10 p-5 text-sm text-cream/90">⚠ {t}</li>
-        ))}
-      </ul>
+    <section id="about">
+      <div className="wrap about-grid">
+        <div className="about-img reveal">
+          <img className="poster" src={SITE.aboutPoster}
+               alt="Jagajalan 2027 poster — Jasik Mantra, Winner trade mark, Karpagaraja Fireworks, Elayirampannai, with Lord Ganesh" />
+        </div>
+        <div className="about-copy reveal rd1">
+          <span className="eyebrow">About Us</span>
+          <h2>The name behind the <span className="grad">Winner</span> sparkle</h2>
+          <p>Karpagaraja Fireworks, Elayirampannai, is built on a simple belief: a festival is remembered by its brightest moments. Under our Winner brand, we bring together the fireworks families ask for year after year — dependable flower pots, joyful sparklers, thunderous garlands and sky shots that make the whole street look up.</p>
+          <p>Whether it is a single family pack for Diwali night, gift boxes for your team, or a full sky show for a wedding, we help you choose the right mix for your budget and your celebration.</p>
+          <ul className="check-list">
+            {checks.map(c => (
+              <li key={c}><span className="tick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M20 6L9 17l-5-5" /></svg></span>{c}</li>
+            ))}
+          </ul>
+          <a className="btn btn-primary" href="#contact">Talk to Us</a>
+        </div>
+      </div>
     </section>
   );
 }
 
 export function HowToOrder() {
   const steps = [
-    ['Browse', 'Explore categories and open any product to see pack details.'],
-    ['Enquire', 'Send your list and quantity using the enquiry form or WhatsApp.'],
-    ['Confirm', 'We confirm availability and price for your order.'],
-    ['Celebrate', 'Collect your Winner fireworks and light up the celebration.'],
+    ['01', 'Browse & shortlist', 'Explore the categories and product list above. Note the items you love — or tell us your budget and occasion.'],
+    ['02', 'Send an enquiry', 'Fill the enquiry form below with your list. We will respond with the latest price list and availability.'],
+    ['03', 'Confirm & celebrate', 'Confirm your order, collect or arrange delivery as agreed — then light up the night, safely.'],
   ];
   return (
-    <section id="order" className="bg-plum/60 py-16">
-      <div className="mx-auto max-w-6xl px-4">
-        <SectionTitle eyebrow="How to Order" title="Four Easy Steps" />
-        <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
-          {steps.map(([t, d], i) => (
-            <div key={t} className="rounded-2xl bg-white p-5 text-ink shadow">
-              <span className="flex h-10 w-10 items-center justify-center rounded-full bg-gold font-display font-extrabold">{i + 1}</span>
-              <h3 className="mt-3 font-display text-lg font-bold">{t}</h3>
-              <p className="mt-1 text-sm text-ink/70">{d}</p>
+    <section className="steps">
+      <div className="wrap">
+        <SectionTitle eyebrow="How to Order" title={<>Three steps to a <span className="grad">brighter night</span></>} />
+        <div className="step-grid">
+          {steps.map(([n, t, d], i) => (
+            <div key={n} className={`step-card reveal${i ? ` rd${i}` : ''}`}>
+              <div className="step-num">{n}</div>
+              <h3>{t}</h3>
+              <p>{d}</p>
             </div>
           ))}
         </div>
@@ -111,16 +115,17 @@ export function HowToOrder() {
 
 export function CelebrationCTA() {
   return (
-    <section className="relative overflow-hidden">
-      <img src={SITE.celebrationPoster} alt="Happy Diwali — Festival of Light" loading="lazy"
-           className="absolute inset-0 h-full w-full object-cover object-top opacity-40" />
-      <div className="relative mx-auto max-w-4xl px-4 py-24 text-center">
-        <h2 className="font-display text-4xl font-extrabold drop-shadow sm:text-5xl">Happy Diwali — Festival of Light</h2>
-        <p className="mx-auto mt-4 max-w-xl text-cream/90">Make this celebration brighter with Winner fireworks from Karpagaraja Fireworks, {SITE.location}.</p>
-        <Link to="/products" className="mt-8 inline-block rounded-full bg-gold px-8 py-3 font-display font-bold text-ink shadow-lg transition hover:scale-105">
-          Shop the Catalogue
-        </Link>
+    <div className="cta">
+      <div className="wrap">
+        <div className="cta-box reveal">
+          <img src={SITE.celebrationPoster} alt="" aria-hidden="true" style={{ objectPosition: 'center 62%' }} />
+          <h2>Planning a wedding, festival or office celebration?</h2>
+          <p>Tell us the occasion and your budget — we will put together a Winner assortment that makes the moment unforgettable, from gentle sparklers to a grand sky finale.</p>
+          <a className="btn btn-white" href="#contact">Plan My Celebration
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+          </a>
+        </div>
       </div>
-    </section>
+    </div>
   );
 }

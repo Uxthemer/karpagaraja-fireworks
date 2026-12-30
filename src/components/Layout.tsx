@@ -1,75 +1,104 @@
-import { useState, type ReactNode } from 'react';
-import { Link, NavLink } from 'react-router-dom';
+import { useEffect, useState, type ReactNode } from 'react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { BrandName } from './BrandName';
 import { SITE } from '../config/site.config';
-
-const NAV = [
-  { to: '/', label: 'Home' },
-  { to: '/products', label: 'Products' },
-  { to: '/about', label: 'About' },
-  { to: '/contact', label: 'Contact' },
-];
+import { useCatalog } from '../hooks';
 
 export function Layout({ children }: { children: ReactNode }) {
   const [open, setOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+  const { pathname } = useLocation();
+  const navigate = useNavigate();
+  const { categories } = useCatalog();
+  const home = pathname === '/';
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 40);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  // Reveal-on-scroll, same as the approved site.
+  useEffect(() => {
+    const els = document.querySelectorAll('.reveal:not(.in)');
+    if (!('IntersectionObserver' in window) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      els.forEach(el => el.classList.add('in'));
+      return;
+    }
+    const io = new IntersectionObserver(entries => {
+      entries.forEach(en => { if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); } });
+    }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+    els.forEach(el => io.observe(el));
+    return () => io.disconnect();
+  }, [pathname, children]);
+
+  const anchor = (id: string) => (e: React.MouseEvent) => {
+    setOpen(false);
+    if (!home) { e.preventDefault(); navigate(`/#${id}`); }
+  };
+  const catLink = (id: string) => (e: React.MouseEvent) => {
+    e.preventDefault();
+    window.dispatchEvent(new CustomEvent('kf-filter', { detail: id }));
+    if (!home) navigate('/#products');
+    else document.getElementById('products')?.scrollIntoView({ behavior: 'smooth' });
+  };
+
   return (
-    <div className="min-h-screen">
-      <header className="fixed inset-x-0 top-0 z-50 border-b border-white/10 bg-ink/90 backdrop-blur">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-2.5">
-          <Link to="/" className="flex items-center gap-3">
-            <span className="rounded-xl bg-white px-2 py-1"><img src={SITE.logo} alt="Winner" className="h-9" /></span>
-            <span className="leading-tight">
-              <BrandName className="text-lg sm:text-xl" />
-              <span className="block text-[11px] font-semibold uppercase tracking-wider text-cream/75">Fireworks, {SITE.location}</span>
-            </span>
+    <>
+      <header className={`nav${scrolled || !home ? ' scrolled' : ''}`} id="nav">
+        <div className="nav-inner">
+          <Link className="brand" to="/" aria-label="Karpagaraja Fireworks — home" onClick={() => window.scrollTo({ top: 0 })}>
+            <span className="brand-logo"><img src={SITE.logo} alt="Winner logo" /></span>
+            <span className="brand-text"><strong><BrandName /></strong><span>Fireworks · Elayirampannai</span></span>
           </Link>
-          <nav className="hidden items-center gap-6 md:flex">
-            {NAV.map(n => (
-              <NavLink key={n.to} to={n.to} className={({ isActive }) => `font-semibold transition hover:text-gold ${isActive ? 'text-gold' : 'text-cream'}`}>{n.label}</NavLink>
-            ))}
-            <Link to="/contact" className="rounded-full bg-gold px-5 py-2 font-display font-bold text-ink">Enquire</Link>
+          <nav className={`nav-links${open ? ' open' : ''}`} aria-label="Main navigation">
+            <a href="#categories" onClick={anchor('categories')}>Categories</a>
+            <a href="#products" onClick={anchor('products')}>Products</a>
+            <a href="#about" onClick={anchor('about')}>About</a>
+            <a href="#contact" onClick={anchor('contact')}>Contact</a>
+            <a className="btn btn-primary btn-nav" href="#contact" onClick={anchor('contact')}>Get Price List</a>
           </nav>
-          <button className="flex h-11 w-11 items-center justify-center rounded-xl bg-white/10 text-2xl md:hidden"
-                  aria-label="Toggle menu" aria-expanded={open} onClick={() => setOpen(!open)}>{open ? '✕' : '☰'}</button>
+          <button className="menu-btn" aria-label={open ? 'Close menu' : 'Open menu'} aria-expanded={open}
+                  onClick={() => setOpen(!open)}>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
+          </button>
         </div>
-        {open && (
-          <nav className="border-t border-white/10 bg-ink px-4 py-3 md:hidden">
-            {NAV.map(n => (
-              <NavLink key={n.to} to={n.to} onClick={() => setOpen(false)}
-                       className="block rounded-lg px-3 py-3 font-semibold text-cream hover:bg-white/10">{n.label}</NavLink>
-            ))}
-          </nav>
-        )}
       </header>
+
       <main>{children}</main>
-      <footer className="border-t border-white/10 bg-black/40">
-        <div className="mx-auto grid max-w-6xl gap-8 px-4 py-12 sm:grid-cols-2 lg:grid-cols-4">
-          <div>
-            <span className="inline-block rounded-xl bg-white px-2 py-1"><img src={SITE.logo} alt="Winner" className="h-10" /></span>
-            <p className="mt-3"><BrandName className="text-lg" /></p>
-            <p className="text-sm text-cream/75">Fireworks, {SITE.location}</p>
+
+      <footer>
+        <div className="wrap">
+          <div className="foot-grid">
+            <div className="foot-brand">
+              <Link className="brand" to="/">
+                <span className="brand-logo"><img src={SITE.logo} alt="Winner logo" /></span>
+                <span className="trademark-disc" style={{ width: 48, height: 48 }}><img src={SITE.trademark} alt="Winner trade mark" /></span>
+                <span className="brand-text"><strong><BrandName /></strong><span>Fireworks · Elayirampannai</span></span>
+              </Link>
+              <p>Winner brand fireworks from Elayirampannai for Diwali, weddings, temple festivals and every night worth remembering.</p>
+            </div>
+            <div className="foot-links">
+              <h4>Explore</h4>
+              <a href="#categories" onClick={anchor('categories')}>Categories</a>
+              <a href="#products" onClick={anchor('products')}>Product List</a>
+              <a href="#about" onClick={anchor('about')}>About Us</a>
+              <a href="#contact" onClick={anchor('contact')}>Contact &amp; Enquiry</a>
+            </div>
+            <div className="foot-links">
+              <h4>Categories</h4>
+              {categories.map(c => (
+                <a key={c.id} href="#products" onClick={catLink(c.id)}>{c.name}</a>
+              ))}
+            </div>
           </div>
-          <div>
-            <h4 className="font-display font-bold text-gold">Explore</h4>
-            <ul className="mt-3 space-y-2 text-sm">
-              {NAV.map(n => <li key={n.to}><Link className="hover:text-gold" to={n.to}>{n.label}</Link></li>)}
-            </ul>
-          </div>
-          <div>
-            <h4 className="font-display font-bold text-gold">Contact</h4>
-            <ul className="mt-3 space-y-2 text-sm text-cream/85">
-              <li>{SITE.address}</li><li>{SITE.phone}</li><li>{SITE.whatsapp}</li>
-            </ul>
-          </div>
-          <div className="flex items-start gap-3">
-            <img src={SITE.trademark} alt="Winner trade mark" className="h-16 w-16 rounded-full bg-white p-1" />
-            <p className="text-sm text-cream/75">Winner trade mark. Celebrate safely — adult supervision always.</p>
+          <div className="foot-bottom">
+            <span>© {new Date().getFullYear()} Karpagaraja Fireworks, Elayirampannai · Winner Brand. All rights reserved.</span>
+            <span className="safe">Celebrate safely — follow local rules &amp; timings.</span>
           </div>
         </div>
-        <p className="border-t border-white/10 py-4 text-center text-xs text-cream/60">
-          © {new Date().getFullYear()} Karpagaraja Fireworks, {SITE.location} · Winner Brand · Price on enquiry
-        </p>
       </footer>
-    </div>
+    </>
   );
 }
