@@ -84,8 +84,14 @@ Everything is in `src/data/catalog.config.ts` — no component changes:
    if the catalogue is mounted under a sub-path.
 6. **Contact details:** fill in `src/config/site.config.ts`
    (phone, WhatsApp, full address, email) — currently TODO placeholders.
-   The enquiry form only copies text; wire it to WhatsApp deep-link or the
-   host app's enquiry/order API when integrating.
+   **Enquiry email:** set `contactEmail` in `src/config/site.config.ts` to
+   the recipient inbox. The form then sends via FormSubmit AJAX
+   (https://formsubmit.co — free, no API key/backend). The FIRST submission
+   triggers a FormSubmit activation email to that inbox; click
+   "Activate Form" once, after which enquiries arrive by email. Until
+   `contactEmail` is set (or if sending fails) the form falls back to
+   copy-to-clipboard. When integrating, this can be swapped for the host
+   app's enquiry/order API.
 
 ## Notes
 
