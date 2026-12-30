@@ -6,10 +6,10 @@ export const SITE = {
   location: 'Elayirampannai',
   tagline: 'Winner brand fireworks from Elayirampannai — for Diwali, weddings and every celebration.',
   // TODO: replace with real contact details (not yet supplied — do not invent).
-  phone: 'TODO: phone number',
-  whatsapp: 'TODO: WhatsApp number',
+  phone: '', // TODO: real phone number (not yet supplied)
+  whatsapp: '', // TODO: real WhatsApp number (not yet supplied)
   address: 'Karpagaraja Fireworks, Elayirampannai', // TODO: full address + PIN
-  email: 'TODO: email address',
+  email: '', // TODO: real email address (not yet supplied)
   logo: asset('/brand/winner-logo.png'),
   trademark: asset('/brand/winner-trademark.png'),
   aboutPoster: asset('/brand/jagajalan-2027.jpg'),
