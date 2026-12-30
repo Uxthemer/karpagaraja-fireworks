@@ -2,8 +2,8 @@
 export default {
   content: ['./index.html', './src/**/*.{ts,tsx}'],
   theme: { extend: {
-    colors: { ink: '#14102e', plum: '#241447', gold: '#f5b301', cream: '#fff8ec' },
-    fontFamily: { display: ['"Baloo 2"', 'system-ui', 'sans-serif'], body: ['Inter', 'system-ui', 'sans-serif'] }
+    colors: { ink: '#141936', night: '#070b24', gold: '#ffb020', coral: '#ff4d2e', cream: '#f5f6fb' },
+    fontFamily: { display: ['"Bricolage Grotesque"', 'Manrope', 'sans-serif'], body: ['Manrope', 'system-ui', 'sans-serif'] }
   } },
   plugins: []
 };
