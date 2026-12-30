@@ -1,0 +1,12 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html { scroll-behavior: smooth; }
+body { @apply bg-ink text-cream font-body antialiased; }
+section[id] { scroll-margin-top: 88px; }
+.rainbow-letter { font-style: italic; font-weight: 800; text-shadow: 0 2px 0 rgba(0,0,0,.35); }
+@keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+.animate-marquee { animation: marquee 28s linear infinite; }
+@keyframes floaty { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+.animate-floaty { animation: floaty 4s ease-in-out infinite; }
