@@ -98,6 +98,7 @@ export function Layout({ children }: { children: ReactNode }) {
             <span className="safe">Celebrate safely — follow local rules &amp; timings.</span>
           </div>
         </div>
+        <div className="foot-giant" aria-hidden="true">KARPAGARAJA</div>
       </footer>
     </>
   );
