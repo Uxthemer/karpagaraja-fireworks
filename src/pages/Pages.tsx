@@ -1,26 +1,48 @@
-import { Link, useParams } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import { asset } from '../lib/asset';
 import { useCatalog } from '../hooks';
-import { Hero, CategoryGrid, ProductGrid, ProductCard, WhyWinner, About, Safety, HowToOrder, CelebrationCTA, Contact, SectionTitle } from '../components';
+import { Hero, CategoryGrid, ProductGrid, ProductCard, WhyWinner, About, HowToOrder, CelebrationCTA, Contact, SectionTitle } from '../components';
 import { SITE } from '../config/site.config';
 
 export function HomePage() {
   const { categories, products } = useCatalog();
+  const [categoryId, setCategoryId] = useState('all');
+
+  // Support /#products style deep links after navigation from other pages.
+  useEffect(() => {
+    const id = window.location.hash.replace('#', '');
+    if (id && !id.startsWith('product/')) {
+      const t = setTimeout(() => document.getElementById(id)?.scrollIntoView(), 80);
+      return () => clearTimeout(t);
+    }
+  }, [products.length]);
+
   return (
     <>
       <Hero />
-      <section id="categories" className="mx-auto max-w-6xl px-4 py-16">
-        <SectionTitle eyebrow="Categories" title="Explore the Winner Range" />
-        <CategoryGrid categories={categories} products={products} />
+      <section id="categories">
+        <div className="wrap">
+          <SectionTitle eyebrow="Categories" title={<>Pick your kind of <span className="grad">sparkle</span></>}>
+            <p>Six families of Winner fireworks — from sky-filling aerial shows and thunderous garlands to gentle sparklers for the little ones. Tap a category to see its products.</p>
+          </SectionTitle>
+          <CategoryGrid categories={categories} onSelect={setCategoryId} />
+        </div>
       </section>
-      <section id="products" className="mx-auto max-w-6xl px-4 pb-16">
-        <SectionTitle eyebrow="Products" title="All 87 Varieties" />
-        <ProductGrid products={products} categories={categories} />
+
+      <section id="products">
+        <div className="wrap">
+          <SectionTitle eyebrow="Product List" title={<>The Winner <span className="grad">range</span></>}>
+            <p>Real Winner packs from Karpagaraja Fireworks, Elayirampannai — {products.length || 87} varieties and growing. Tap any product to see its details, then send an enquiry for the latest price list.</p>
+          </SectionTitle>
+          <ProductGrid products={products} categories={categories} categoryId={categoryId} onCategoryChange={setCategoryId} />
+          <p className="prod-note">Looking for something specific — a bigger sky show, a wedding package, or wholesale cartons? <a href="#contact" style={{ color: 'var(--coral)', fontWeight: 800 }}>Ask us →</a></p>
+        </div>
       </section>
+
       <WhyWinner />
       <About />
       <HowToOrder />
-      <Safety />
       <CelebrationCTA />
       <Contact />
     </>
@@ -30,9 +52,14 @@ export function HomePage() {
 export function ProductsPage() {
   const { categories, products } = useCatalog();
   return (
-    <section className="mx-auto max-w-6xl px-4 pb-16 pt-28">
-      <SectionTitle eyebrow="Catalogue" title="All Products" />
-      <ProductGrid products={products} categories={categories} />
+    <section id="products" style={{ paddingTop: 130 }}>
+      <div className="wrap">
+        <SectionTitle eyebrow="Product List" title={<>The Winner <span className="grad">range</span></>}>
+          <p>Real Winner packs from Karpagaraja Fireworks, Elayirampannai — {products.length || 87} varieties and growing. Tap any product to see its details, then send an enquiry for the latest price list.</p>
+        </SectionTitle>
+        <ProductGrid products={products} categories={categories} />
+        <p className="prod-note">Looking for something specific — a bigger sky show, a wedding package, or wholesale cartons? <Link to="/contact" style={{ color: 'var(--coral)', fontWeight: 800 }}>Ask us →</Link></p>
+      </div>
     </section>
   );
 }
@@ -44,85 +71,127 @@ export function CategoryPage() {
   if (!loading && !category) return <NotFound />;
   const items = products.filter(p => p.categoryId === category?.id);
   return (
-    <section className="mx-auto max-w-6xl px-4 pb-16 pt-28">
-      <p className="mb-4 text-sm text-cream/70"><Link className="hover:text-gold" to="/">Home</Link> / <Link className="hover:text-gold" to="/products">Products</Link> / {category?.name}</p>
-      <SectionTitle eyebrow="Category" title={category?.name ?? 'Loading…'} />
-      {category && <p className="mx-auto -mt-4 mb-8 max-w-xl text-center text-cream/80">{category.blurb}</p>}
-      <ProductGrid products={items} categories={categories} showFilters={false} />
+    <section id="products" style={{ paddingTop: 130 }}>
+      <div className="wrap">
+        <SectionTitle eyebrow="Categories" title={category?.name ?? 'Loading…'}>
+          {category && <p>{category.blurb}</p>}
+        </SectionTitle>
+        <ProductGrid products={items} categories={categories} showFilters={false} />
+      </div>
     </section>
   );
 }
 
 export function ProductDetailsPage() {
   const { id } = useParams();
+  const navigate = useNavigate();
   const { categories, products, loading } = useCatalog();
   const product = products.find(p => p.id === id);
+
+  useEffect(() => { window.scrollTo(0, 0); }, [id]);
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') navigate('/#products'); };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [navigate]);
+
   if (!loading && !product) return <NotFound />;
-  if (!product) return <section className="px-4 pb-16 pt-32 text-center">Loading…</section>;
+  if (!product) return <section style={{ paddingTop: 160 }}><div className="wrap">Loading…</div></section>;
+
   const category = categories.find(c => c.id === product.categoryId);
-  const siblings = products.filter(p => p.categoryId === product.categoryId);
-  const idx = siblings.findIndex(p => p.id === product.id);
-  const prev = siblings[(idx - 1 + siblings.length) % siblings.length];
-  const next = siblings[(idx + 1) % siblings.length];
-  const related = siblings.filter(p => p.id !== product.id).slice(0, 4);
+  const idx = products.indexOf(product);
+  const prev = products[(idx - 1 + products.length) % products.length];
+  const next = products[(idx + 1) % products.length];
+  const related = products.filter(p => p.categoryId === product.categoryId && p.id !== product.id).slice(0, 4);
+
   return (
-    <section className="mx-auto max-w-6xl px-4 pb-16 pt-28">
-      <p className="mb-6 text-sm text-cream/70">
-        <Link className="hover:text-gold" to="/">Home</Link> / <Link className="hover:text-gold" to="/products">Products</Link>
-        {category && <> / <Link className="hover:text-gold" to={`/category/${category.slug}`}>{category.name}</Link></>} / {product.name}
-      </p>
-      <div className="grid gap-10 md:grid-cols-2">
-        <div className="relative flex aspect-[4/3] items-center justify-center rounded-3xl bg-gradient-to-b from-cream to-white p-6 shadow-xl">
-          <img src={asset(product.image)} alt={product.name} className="max-h-full max-w-full object-contain" />
-          <img src={SITE.trademark} alt="Winner trade mark" className="absolute right-4 top-4 h-14 w-14 rounded-full bg-white p-0.5 shadow" />
-        </div>
-        <div>
-          {product.series && <p className="text-xs font-bold uppercase tracking-[0.25em] text-gold">{product.series}</p>}
-          <h1 className="mt-2 font-display text-3xl font-extrabold sm:text-4xl">{product.name}</h1>
-          <dl className="mt-6 space-y-3 text-cream/90">
-            <div className="flex gap-3"><dt className="w-28 font-semibold text-gold">Category</dt><dd>{category?.name}</dd></div>
-            {product.pack && <div className="flex gap-3"><dt className="w-28 font-semibold text-gold">Pack</dt><dd>{product.pack}</dd></div>}
-            <div className="flex gap-3"><dt className="w-28 font-semibold text-gold">Brand</dt><dd>Winner — Karpagaraja Fireworks, {SITE.location}</dd></div>
-            <div className="flex gap-3"><dt className="w-28 font-semibold text-gold">Price</dt><dd>{product.priceLabel}</dd></div>
-          </dl>
-          <p className="mt-6 text-cream/85">{product.description}</p>
-          <p className="mt-4 rounded-2xl border border-gold/30 bg-gold/10 p-4 text-sm text-cream/90">⚠ {product.safetyNote}</p>
-          <Link to={`/contact?product=${encodeURIComponent(product.name)}`}
-                className="mt-6 inline-block rounded-full bg-gold px-8 py-3 font-display font-bold text-ink transition hover:scale-105">
-            Enquire About This Product
-          </Link>
-          <div className="mt-8 flex justify-between text-sm">
-            <Link className="hover:text-gold" to={`/product/${prev.id}`}>← {prev.name}</Link>
-            <Link className="text-right hover:text-gold" to={`/product/${next.id}`}>{next.name} →</Link>
-          </div>
+    <div className="detail-page" style={{ paddingTop: 72 }}>
+      <div className="detail-bar">
+        <div className="detail-bar-inner">
+          <button type="button" className="back-btn" onClick={() => navigate('/#products')}>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M19 12H5M11 6l-6 6 6 6" /></svg>
+            All Products
+          </button>
+          <span className="brand-logo"><img src={SITE.logo} alt="Winner logo" /></span>
         </div>
       </div>
-      {related.length > 0 && (
-        <div className="mt-16">
-          <SectionTitle eyebrow="More Like This" title="Related Products" />
-          <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
-            {related.map(p => <ProductCard key={p.id} product={p} />)}
+      <div className="detail-wrap">
+        <p className="crumbs">Products &nbsp;›&nbsp; <b>{category?.name}</b> &nbsp;›&nbsp; {product.name}</p>
+        <div className="detail-grid">
+          <div className="detail-media">
+            {product.badge && <span className="prod-badge">{product.badge}</span>}
+            <span className="trademark-disc prod-trademark"><img src={SITE.trademark} alt="Winner trade mark" /></span>
+            <img src={asset(product.image)} alt={product.alt || product.name} />
+          </div>
+          <div className="detail-info">
+            <span className="prod-cat">{category?.name}</span>
+            <h2>{product.name}</h2>
+            <p className="detail-desc">{product.description} Enquire for the latest price, pack availability and bulk or wholesale rates.</p>
+            <ul className="spec-list">
+              <li><span>Brand</span><b>Winner</b></li>
+              <li><span>Category</span><b>{category?.name}</b></li>
+              <li><span>Series</span><b>{product.series}</b></li>
+              <li><span>Pack</span><b>{product.pack}</b></li>
+              <li><span>Price</span><b>On enquiry</b></li>
+              <li><span>From</span><b>Karpagaraja Fireworks, Elayirampannai</b></li>
+            </ul>
+            <div className="detail-ctas">
+              <button type="button" className="btn btn-primary"
+                      onClick={() => navigate(`/contact?product=${encodeURIComponent(product.name)}`)}>Enquire for Price</button>
+              <button type="button" className="btn" style={{ background: '#fff', border: '1.5px solid var(--line)' }}
+                      onClick={() => {
+                        window.dispatchEvent(new CustomEvent('kf-filter', { detail: product.categoryId }));
+                        navigate('/#products');
+                      }}>More in this Category</button>
+            </div>
+            <div className="detail-safety">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M10.3 3.9L1.8 18a2 2 0 001.7 3h17a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z" /><path d="M12 9v4M12 17h.01" /></svg>
+              <p><strong>Celebrate safely.</strong> Use only in open spaces, keep water nearby, never relight a failed cracker, and supervise children at all times. Follow the instructions on the pack and local rules.</p>
+            </div>
           </div>
         </div>
-      )}
-    </section>
+        <div className="detail-nav">
+          <button type="button" onClick={() => navigate(`/product/${prev.id}`)}>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M19 12H5M11 6l-6 6 6 6" /></svg>
+            <span className="lbl">{prev.name}</span>
+          </button>
+          <button type="button" onClick={() => navigate(`/product/${next.id}`)}>
+            <span className="lbl">{next.name}</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+          </button>
+        </div>
+        {related.length > 0 && (
+          <div className="related">
+            <h3>More {category?.name}</h3>
+            <div className="related-grid">
+              {related.map((p, i) => <ProductCard key={p.id} product={p} categoryName={category?.name} index={i} />)}
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
   );
 }
 
 export function AboutPage() {
-  return <div className="pt-16"><About /><WhyWinner /><Safety /></div>;
+  return <div style={{ paddingTop: 72 }}><About /><WhyWinner /></div>;
 }
 
 export function ContactPage() {
-  return <div className="pt-16"><Contact /></div>;
+  return <div style={{ paddingTop: 72 }}><Contact /></div>;
 }
 
 export function NotFound() {
   return (
-    <section className="px-4 pb-24 pt-36 text-center">
-      <h1 className="font-display text-4xl font-extrabold">Page not found</h1>
-      <p className="mt-3 text-cream/80">That page fizzled out. Browse the catalogue instead.</p>
-      <Link to="/products" className="mt-6 inline-block rounded-full bg-gold px-7 py-3 font-display font-bold text-ink">All Products</Link>
+    <section style={{ paddingTop: 160, textAlign: 'center' }}>
+      <div className="wrap">
+        <div className="sec-head" style={{ margin: '0 auto 28px' }}>
+          <span className="eyebrow">Not Found</span>
+          <h2>That page fizzled out</h2>
+          <p>Browse the Winner range instead.</p>
+        </div>
+        <Link to="/products" className="btn btn-primary">All Products</Link>
+      </div>
     </section>
   );
 }
