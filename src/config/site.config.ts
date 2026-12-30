@@ -15,7 +15,7 @@ export const SITE = {
   // the form falls back to copy-to-clipboard. NOTE: the FIRST submission to a
   // new address makes FormSubmit send an activation email to that inbox —
   // click "Activate Form" in it once, after which enquiries arrive by email.
-  contactEmail: '', // TODO: recipient email for enquiries (not yet supplied)
+  contactEmail: 'uxthemer@gmail.com', // recipient email for enquiries (configurable)
   logo: asset('/brand/winner-logo.png'),
   trademark: asset('/brand/winner-trademark.png'),
   aboutPoster: asset('/brand/jagajalan-2027.jpg'),
